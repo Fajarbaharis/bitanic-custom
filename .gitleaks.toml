@@ -1,0 +1,12 @@
+title = "Bitanic gitleaks config"
+
+[extend]
+useDefault = true
+
+# Test fixtures use throwaway device keys that only exist inside the test DB.
+# Scoped to tests/ only: application code is never allowlisted.
+[allowlist]
+description = "Throwaway fixture keys in tests"
+paths = [
+  '''^tests/''',
+]

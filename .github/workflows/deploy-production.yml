@@ -1,0 +1,92 @@
+name: Deploy Production
+
+# Manual SSH deployment from `main` once server secrets are configured in
+# Settings -> Environments -> production.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to production server
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+    steps:
+      - name: Validate deployment configuration
+        env:
+          PROD_SSH_HOST: ${{ secrets.PROD_SSH_HOST }}
+          PROD_SSH_USER: ${{ secrets.PROD_SSH_USER }}
+          PROD_SSH_KEY: ${{ secrets.PROD_SSH_KEY }}
+          PROD_SSH_KNOWN_HOSTS: ${{ secrets.PROD_SSH_KNOWN_HOSTS }}
+          PROD_DEPLOY_PATH: ${{ vars.PROD_DEPLOY_PATH }}
+        run: |
+          for v in PROD_SSH_HOST PROD_SSH_USER PROD_SSH_KEY PROD_SSH_KNOWN_HOSTS PROD_DEPLOY_PATH; do
+            if [ -z "${!v:-}" ]; then
+              echo "::error::Variabel/secret '$v' belum diisi di environment 'production'."
+              exit 1
+            fi
+          done
+
+      - name: Configure SSH (key auth, pinned host key)
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.PROD_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.PROD_SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Deploy main over SSH
+        env:
+          DEPLOY_HOST: ${{ secrets.PROD_SSH_HOST }}
+          DEPLOY_USER: ${{ secrets.PROD_SSH_USER }}
+          DEPLOY_PATH: ${{ vars.PROD_DEPLOY_PATH }}
+        run: |
+          ssh -i ~/.ssh/id_deploy \
+              -o StrictHostKeyChecking=yes \
+              -o BatchMode=yes \
+              -o ConnectTimeout=30 \
+              "$DEPLOY_USER@$DEPLOY_HOST" \
+              "DEPLOY_PATH='$DEPLOY_PATH' bash -s" <<'REMOTE'
+            set -euo pipefail
+            cd "$DEPLOY_PATH"
+
+            echo "== maintenance on =="
+            php artisan down --retry=30 || true
+            trap 'php artisan up || true' EXIT
+
+            echo "== sync main =="
+            git fetch --prune origin main
+            git reset --hard origin/main
+
+            echo "== backend =="
+            composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction
+
+            echo "== frontend =="
+            npm ci --ignore-scripts
+            npm run build
+
+            echo "== storage, migrate & cache =="
+            php artisan storage:link || true
+            php artisan migrate --force
+            php artisan config:cache
+            php artisan route:cache
+            php artisan view:cache
+            php artisan queue:restart || true
+
+            echo "== done =="
+          REMOTE
+
+      - name: Cleanup SSH material
+        if: always()
+        run: rm -rf ~/.ssh/id_deploy ~/.ssh/known_hosts

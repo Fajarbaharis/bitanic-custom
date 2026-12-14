@@ -1,0 +1,10 @@
+# Default owner for everything. After inviting collaborators, add them here,
+# e.g. `app/Http/ @JexyDev @teman1`. Pair with "Require review from Code Owners".
+*                       @JexyDev
+
+# Security- and deployment-sensitive paths: owner review is mandatory.
+/.github/               @JexyDev
+/config/                @JexyDev
+/database/migrations/   @JexyDev
+/app/Http/Middleware/   @JexyDev
+/app/Policies/          @JexyDev

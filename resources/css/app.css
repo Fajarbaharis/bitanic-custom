@@ -1,0 +1,145 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+@import 'tailwindcss';
+
+[x-cloak] {
+    display: none !important;
+}
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source "../**/*.blade.php";
+@source "../**/*.js";
+
+@theme {
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+
+    --color-leaf-50: #f0fdf4;
+    --color-leaf-100: #dcfce7;
+    --color-leaf-200: #bbf7d0;
+    --color-leaf-500: #22c55e;
+    --color-leaf-600: #16a34a;
+    --color-leaf-700: #15803d;
+    --color-leaf-800: #166534;
+    --color-leaf-900: #14532d;
+    --color-forest: #0c3c26;
+    --color-forest-hover: #082819;
+
+    --color-slate-surface: #ffffff;
+    --color-slate-canvas: #f8fafc;
+    --color-slate-line: #e2e8f0;
+}
+
+/* Tabular numbers for live sensor data anti-layout-shift */
+.font-tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+    letter-spacing: -0.025em;
+}
+
+/* Typography utilities for Dashboard */
+.font-ui {
+    font-family: var(--font-ui);
+}
+
+.text-page-title {
+    font-family: var(--font-ui);
+    font-size: clamp(20px, 1.6vw, 24px);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+}
+
+.text-section-title {
+    font-family: var(--font-ui);
+    font-size: clamp(18px, 1.2vw, 22px);
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.text-body {
+    font-family: var(--font-ui);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.text-body-lg {
+    font-family: var(--font-ui);
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.text-label {
+    font-family: var(--font-ui);
+    font-size: 12px;
+    line-height: 1.5;
+    font-weight: 500;
+}
+
+.text-nav {
+    font-family: var(--font-ui);
+    font-size: 14px;
+    line-height: 1.5;
+    font-weight: 500;
+}
+
+.text-supporting {
+    font-family: var(--font-ui);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* 3D Flip Card Geometry */
+.perspective-1000 {
+    perspective: 1000px;
+}
+
+.transform-style-3d {
+    transform-style: preserve-3d;
+}
+
+.backface-hidden {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+    transform: rotateY(180deg);
+}
+
+/* Custom Scrollbar for Sleek Agritech Experience */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* Turbo Drive Progress Bar */
+.turbo-progress-bar {
+    height: 2.5px;
+    background-color: #0c3c26;
+}
+
+/* Turbo Frame Loading Feedback */
+turbo-frame[busy] {
+    opacity: 0.6;
+    pointer-events: none;
+    transition: opacity 0.15s ease-in-out;
+}
+
+/* Prevent parent space-y-* utilities from shifting fixed modal overlays */
+.fixed.inset-0 {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+}

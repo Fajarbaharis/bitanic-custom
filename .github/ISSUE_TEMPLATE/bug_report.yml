@@ -1,0 +1,28 @@
+name: Bug report
+description: Laporkan bug (JANGAN untuk kerentanan keamanan, lihat SECURITY.md)
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Apa yang terjadi?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Langkah reproduksi
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Hasil yang diharapkan
+  - type: input
+    id: role
+    attributes:
+      label: Peran pengguna (superuser / guru / siswa / guest)
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log / screenshot (tanpa data pribadi atau secret)

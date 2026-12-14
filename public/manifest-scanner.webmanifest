@@ -1,0 +1,26 @@
+{
+  "name": "Bitanic Scanner",
+  "short_name": "Bitanic QR",
+  "description": "Pemindai QR Code registrasi pabrik unit Bitanic Trainer Kit.",
+  "id": "/master/trainer-kits/scanner",
+  "start_url": "/master/trainer-kits/scanner",
+  "scope": "/master/trainer-kits/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f8fafc",
+  "theme_color": "#0c3c26",
+  "icons": [
+    {
+      "src": "/images/icons/scanner-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/images/icons/scanner-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

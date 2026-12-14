@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Bitanic pre-commit: block secrets/forbidden files and enforce Pint on staged PHP.
+set -euo pipefail
+
+staged=$(git diff --cached --name-only --diff-filter=ACM)
+[ -z "$staged" ] && exit 0
+
+# 1. Forbidden files (env files, keys, dumps, baseline assets)
+bad=$(echo "$staged" | grep -E '(^|/)\.env($|\.)|\.(pem|key|p12|pfx)$|\.sql$|\.sqlite3?$|^upi-edge/|^dump_upiedge' | grep -v '^\.env\.example$' || true)
+if [ -n "$bad" ]; then
+  echo "✖ Commit diblokir: file terlarang akan ikut ter-commit:" >&2
+  echo "$bad" | sed 's/^/    /' >&2
+  echo "  (.env, kunci, dump DB, dan upi-edge/ tidak boleh masuk repo)" >&2
+  exit 1
+fi
+
+# 2. Secret scan on staged changes (if gitleaks is installed)
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks protect --staged --redact --config .gitleaks.toml --no-banner || {
+    echo "✖ gitleaks menemukan potensi secret pada perubahan yang di-stage." >&2
+    exit 1
+  }
+else
+  echo "⚠ gitleaks tidak terpasang; pemindaian secret lokal dilewati (CI tetap memindai)." >&2
+fi
+
+# 3. Pint on staged PHP files
+php_files=$(echo "$staged" | grep -E '\.php$' || true)
+if [ -n "$php_files" ] && [ -x vendor/bin/pint ]; then
+  # shellcheck disable=SC2086
+  ./vendor/bin/pint --test $php_files >/dev/null 2>&1 || {
+    echo "✖ Gaya kode gagal. Jalankan: ./vendor/bin/pint $(echo $php_files | tr '\n' ' ')" >&2
+    exit 1
+  }
+fi
+
+# 4. Vite frontend build check if JS/CSS/package assets staged
+frontend_staged=$(echo "$staged" | grep -E '^(resources/(js|css)/|package\.json|package-lock\.json|vite\.config\.js)' || true)
+if [ -n "$frontend_staged" ]; then
+  if ! npm run build >/dev/null 2>&1; then
+    echo "✖ Kompilasi frontend (npm run build) gagal. Periksa dependensi dan sintaks JS/CSS Anda sebelum commit." >&2
+    exit 1
+  fi
+fi
+exit 0

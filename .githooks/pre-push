@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Protect repository integrity: block force-pushes while empowering developers and AI agents.
+set -euo pipefail
+
+zero=0000000000000000000000000000000000000000
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  # 0. Block deletion of core protected branches (main, staging, development)
+  if [ "$local_sha" = "$zero" ]; then
+    branch_name="${remote_ref#refs/heads/}"
+    if [ "$branch_name" = "main" ] || [ "$branch_name" = "staging" ] || [ "$branch_name" = "development" ]; then
+      echo "✖ Penghapusan branch '$branch_name' diblokir demi integritas arsitektur 3-branch Bitanic." >&2
+      exit 1
+    fi
+  fi
+
+  # 1. Block destructive force-pushes on any branch to protect git history
+  if [ "$remote_sha" != "$zero" ] && [ "$local_sha" != "$zero" ]; then
+    if ! git merge-base --is-ancestor "$remote_sha" "$local_sha" 2>/dev/null; then
+      echo "✖ Force-push terdeteksi pada ${remote_ref#refs/heads/}. Diblokir demi integritas riwayat git." >&2
+      echo "  Gunakan merge/rebase lokal lalu lakukan push normal." >&2
+      exit 1
+    fi
+  fi
+
+  # 2. Informative guidance for production branch
+  if echo "$remote_ref" | grep -qE '^refs/heads/main$'; then
+    echo "ℹ Info: Anda mendorong perubahan ke 'main'. Pastikan pipeline CI/CD GitHub lulus." >&2
+  fi
+done
+exit 0

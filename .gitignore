@@ -1,0 +1,87 @@
+# ==============================================================================
+# Internal Agent & Governance Documents (DO NOT PUSH)
+# ==============================================================================
+.agent/
+Agent.md
+agent.md
+CLAUDE.md
+claude.md
+.claude/
+PRD.md
+prd.md
+ARCHITECTURE.md
+architecture.md
+BACKLOG.md
+backlog.md
+docs/*
+!docs/README.md
+!docs/0*.md
+!docs/architecture/
+!docs/runbooks/
+!docs/screenshots/
+
+# ==============================================================================
+# Baseline Assets & Database Dumps (Sensitive / Archive Assets)
+# ==============================================================================
+dump_upiedge.sql
+upi-edge/
+*.sql
+*.sqlite
+*.sqlite3
+
+# ==============================================================================
+# Environment & Sensitive Configuration
+# ==============================================================================
+.env
+.env.backup
+.env.production
+.env.local
+.env.*.local
+.env.browser_e2e
+.env.pgsql_testing
+!.env.example
+
+# ==============================================================================
+# Dependencies & Package Managers
+# ==============================================================================
+/vendor/
+/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+package-lock.json.bak
+
+# ==============================================================================
+# Application Builds, Storage & Cache
+# ==============================================================================
+/public/build/
+/public/hot
+/public/storage
+/storage/*.key
+/storage/logs/
+/storage/framework/cache/
+/storage/framework/sessions/
+/storage/framework/views/
+.phpunit.result.cache
+.phpstorm.meta.php
+_ide_helper.php
+_ide_helper_models.php
+check_db.php
+
+# ==============================================================================
+# OS & IDE Workspace Artifacts
+# ==============================================================================
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+.playwright-mcp/
+scratch/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Allow flexible commit messages for solo development while keeping non-empty & no-AI rules.
+set -euo pipefail
+
+msg_file="$1"
+first_line=$(head -n1 "$msg_file" | tr -d '[:space:]')
+
+if [ -z "$first_line" ]; then
+  echo "✖ Pesan commit tidak boleh kosong." >&2
+  exit 1
+fi
+
+if grep -qiE '^(Co-Authored-By:.*(claude|gemini|copilot|chatgpt|openai|anthropic)|Generated (with|by) )' "$msg_file"; then
+  echo "✖ Tanpa atribusi AI di pesan commit (aturan proyek)." >&2
+  exit 1
+fi
+exit 0
